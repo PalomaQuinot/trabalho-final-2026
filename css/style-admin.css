@@ -1,0 +1,470 @@
+* {
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body.admin-lista {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 40px 20px;
+  background-color: #f5f5f5;
+  color: #111111;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+}
+
+.admin-lista .div1 {
+  position: relative;
+  overflow-x: auto;
+  width: 100%;
+  max-width: 900px;
+  padding: 40px;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  background-color: #ffffff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.admin-lista h1 {
+  margin: 0 0 30px;
+  color: #111111;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  text-align: center;
+}
+
+.admin-lista .admin-notificacao {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 10;
+  display: flex;
+  width: 380px;
+  max-width: calc(100vw - 40px);
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  border: 1px solid;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  font-size: 0.9rem;
+}
+
+.admin-lista .admin-notificacao--sucesso {
+  border-color: #b7d8bd;
+  background-color: #edf7ef;
+  color: #245b2e;
+}
+
+.admin-lista .admin-notificacao--erro {
+  border-color: #e4b7b7;
+  background-color: #fff0f0;
+  color: #842626;
+}
+
+.admin-lista .admin-notificacao button {
+  flex: 0 0 auto;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.admin-lista table {
+  width: 100%;
+  margin-bottom: 25px;
+  border: 1px solid #e0e0e0;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.admin-lista th {
+  padding: 14px 16px;
+  background-color: #111111;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.admin-lista td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e5e5e5;
+  color: #222222;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.admin-lista tr:nth-child(even) {
+  background-color: #fafafa;
+}
+
+.admin-lista tr:hover {
+  background-color: #f0f0f0;
+  transition: background-color 0.2s ease;
+}
+
+.admin-lista th:last-child,
+.admin-lista td:last-child {
+  width: 24%;
+  text-align: center;
+}
+
+.admin-lista td:last-child {
+  padding-right: 6px;
+  padding-left: 6px;
+}
+
+.admin-lista td a {
+  display: inline-block;
+  margin: 4px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.admin-lista th:nth-child(1),
+.admin-lista td:nth-child(1) {
+  width: 10%;
+}
+
+.admin-lista th:nth-child(2),
+.admin-lista td:nth-child(2) {
+  width: 14%;
+}
+
+.admin-lista th:nth-child(3),
+.admin-lista td:nth-child(3) {
+  width: 16%;
+}
+
+.admin-lista th:nth-child(4),
+.admin-lista td:nth-child(4) {
+  width: 8%;
+}
+
+.admin-lista th:nth-child(5),
+.admin-lista td:nth-child(5) {
+  width: 28%;
+}
+
+.admin-lista td a[href*="edita.php"] {
+  border: 1px solid #111111;
+  background-color: #ffffff;
+  color: #111111;
+}
+
+.admin-lista td a[href*="edita.php"]:hover {
+  background-color: #111111;
+  color: #ffffff;
+}
+
+.admin-lista td a[href*="deleta_ok.php"] {
+  border: 1px solid #d9d9d9;
+  background-color: #d9d9d9;
+  color: #111111;
+}
+
+.admin-lista td a[href*="deleta_ok.php"]:hover {
+  border-color: #c2c2c2;
+  background-color: #c2c2c2;
+}
+
+.admin-lista form {
+  display: flex;
+  justify-content: center;
+}
+
+.admin-lista #inputb {
+  width: 100%;
+  max-width: 300px;
+  padding: 14px 28px;
+  border: 0;
+  border-radius: 6px;
+  background-color: #000000;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.admin-lista #inputb:hover {
+  background-color: #333333;
+}
+
+body.admin-edita {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 40px 20px;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: #000000;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body.admin-confirmacao {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 40px 20px;
+  background-color: #fff0f5;
+  color: #4a4a4a;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.admin-edita .card-edicao {
+  position: relative;
+  width: 100%;
+  max-width: 484px;
+  padding: 35px 40px;
+  border: 2px solid #000000;
+  border-radius: 0;
+  background-color: #ffffff;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+.admin-confirmacao .card-confirmacao {
+  width: 100%;
+  padding: 35px 40px;
+  border: 2px solid #f8bbd0;
+  border-radius: 20px;
+  background-color: #ffffff;
+  box-shadow: 0 10px 25px rgba(233, 30, 99, 0.08);
+}
+
+.admin-edita legend {
+  display: none;
+}
+
+.admin-edita h2 {
+  margin: 18px 0 25px;
+  color: #000000;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+
+.admin-edita label {
+  display: block;
+  margin-bottom: 8px;
+  color: #000000;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.admin-edita input[type="text"],
+.admin-edita input[type="number"],
+.admin-edita input[type="email"] {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid #000000;
+  border-radius: 4px;
+  outline: none;
+  background-color: #ffffff;
+  color: #000000;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+}
+
+.admin-edita input[type="text"]:focus,
+.admin-edita input[type="number"]:focus,
+.admin-edita input[type="email"]:focus {
+  border-color: #000000;
+  background-color: #ffffff;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+.admin-edita input[readonly] {
+  background-color: #f5f5f5;
+  color: #555555;
+}
+
+.admin-edita .campo-protegido {
+  display: block;
+  margin-top: 6px;
+  color: #555555;
+  font-size: 0.8rem;
+}
+
+.admin-edita input[type="submit"],
+.admin-edita input[type="reset"],
+.admin-edita input[type="button"] {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.admin-edita form input[type="submit"][value="Salvar Alterações"] {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+.admin-edita form input[type="submit"][value="Salvar Alterações"]:hover,
+.admin-edita form input[type="button"][value="Lista de Usuários"]:hover {
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+  transform: translateY(-1px);
+}
+
+.admin-edita input[type="reset"] {
+  border: none;
+  background-color: #c9c9c9;
+  color: #000000;
+}
+
+.admin-edita input[type="reset"]:hover {
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+  transform: translateY(-1px);
+}
+
+.admin-edita form input[type="button"][value="Lista de Usuários"] {
+  border: 1px solid #000000;
+  background-color: #ffffff;
+  color: #000000;
+}
+
+.admin-confirmacao .card-confirmacao {
+  max-width: 420px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.admin-confirmacao h1 {
+  margin: 0 0 20px;
+  color: #d81b60;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.admin-confirmacao p {
+  margin: 0 0 25px;
+  padding: 12px 16px;
+  border: 1px solid #c8e6c9;
+  border-radius: 10px;
+  background-color: #e8f5e9;
+  color: #2e7d32;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.admin-confirmacao .p--erro {
+  border-color: #ffcdd2;
+  background-color: #ffebee;
+  color: #c62828;
+}
+
+.admin-confirmacao form {
+  margin: 0;
+  padding: 0;
+}
+
+.admin-confirmacao input[type="submit"],
+.admin-confirmacao #inputb {
+  width: 100%;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 25px;
+  background-color: #e91e63;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(233, 30, 99, 0.3);
+  transition: all 0.3s ease;
+}
+
+.admin-confirmacao input[type="submit"]:hover,
+.admin-confirmacao #inputb:hover {
+  background-color: #d81b60;
+  box-shadow: 0 6px 15px rgba(233, 30, 99, 0.4);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 700px) {
+  .admin-lista .div1 {
+    overflow-x: auto;
+    padding: 24px 16px;
+  }
+
+  .admin-lista table {
+    min-width: 680px;
+  }
+
+  .admin-edita .card-edicao,
+  .admin-confirmacao .card-confirmacao {
+    padding: 28px 22px;
+  }
+}
+
+body.admin-com-fundo {
+  background-color: transparent;
+}
+
+.fundo-admin-iframe,
+.fundo-admin-escurecimento {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.fundo-admin-iframe {
+  z-index: 0;
+  border: 0;
+}
+
+.fundo-admin-escurecimento {
+  z-index: 1;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+body.admin-com-fundo > .div1,
+body.admin-com-fundo > .card-edicao {
+  z-index: 2;
+}
+
+.admin-fechar {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+  display: flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: #ffffff;
+}
+
+.admin-fechar img {
+  display: block;
+  width: 15px;
+  height: 15px;
+}

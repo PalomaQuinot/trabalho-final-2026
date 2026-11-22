@@ -1,56 +1,47 @@
-<!DOCTYPE html>
-<html lang="pt-br">
+<?php
+require_once(__DIR__ . "/autorizacao.php");
+exigirAdministrador();
+require_once(__DIR__ . "/conexao.php");
 
-<head>
-    <title>Deletar Aluno</title>
-    <link href="../css/style.css" rel="stylesheet">
-</head>
-<script>
-    // Functions JScript com sintaxe atualizada
-    function cadastrosuccessfuly() {
-        setTimeout(function() {
-            window.location = 'lista.php';
-        }, 1500);
-    }
+$idAluno = filter_var($_GET['pk_codigo_aluno'] ?? null, FILTER_VALIDATE_INT);
+$idAdministrador = (int)$_SESSION['aluno_id'];
+$mensagem = 'Cadastro não encontrado ou não foi possível excluí-lo.';
+$sucesso = false;
 
-    function cadastrofailed() {
-        setTimeout(function() {
-            window.location = 'lista.php';
-        }, 1500);
-    }
-</script>
+if ($idAluno !== false && $idAluno > 0) {
+    if ($idAluno === $idAdministrador) {
+        $mensagem = 'A conta administradora não pode ser excluída.';
+    } else {
+        $stmt = mysqli_prepare(
+            $conexao,
+            "DELETE FROM aluno WHERE pk_codigo_aluno = ? AND pk_codigo_aluno <> ?"
+        );
 
-<body>
-    <h1>Aluno Deletado</h1>
-    <?php
-    /* Conectar no banco */
-    require_once(__DIR__ . "/conexao.php");
-
-    // Verifica se a chave pk_codigo_aluno veio via GET
-    if (isset($_GET['pk_codigo_aluno']) && !empty($_GET['pk_codigo_aluno'])) { 
-        
-        // Garante que o valor seja tratado como número inteiro (proteção básica contra SQL Injection)
-        $COD_ALUNO = (int)$_GET['pk_codigo_aluno']; 
-
-        $sql = "DELETE FROM aluno WHERE pk_codigo_aluno = $COD_ALUNO;";
-        $retornoDelete = mysqli_query($conexao, $sql);
-
-        if ($retornoDelete) {
-            echo "<p class='p'>Registro deletado com sucesso!</p></br>";
-            // echo "<script>cadastrosuccessfuly();</script>";
+        if ($stmt) {
+            mysqli_stmt_bind_param($stmt, "ii", $idAluno, $idAdministrador);
+            $executado = mysqli_stmt_execute($stmt);
+            $sucesso = $executado && mysqli_stmt_affected_rows($stmt) > 0;
+            if ($sucesso) {
+                $mensagem = 'Cadastro excluído com sucesso.';
+            }
+            mysqli_stmt_close($stmt);
         } else {
-            echo "<p class='p'>Registro não foi deletado!</p></br>";
-            // echo "<script>cadastrofailed();</script>";
+            $mensagem = 'Não foi possível preparar a exclusão do cadastro.';
         }
-        
-        mysqli_close($conexao);
     }
-    ?>
-    <br>
-    <form action="lista.php" method="POST">
-        <input id="inputb" class="large" type="submit" name="exibe" value="Listar Alunos" tabindex="10" />
-    </form>
+}
 
-</body>
+mysqli_close($conexao);
+$_SESSION['admin_flash'] = [
+    'tipo' => $sucesso ? 'sucesso' : 'erro',
+    'mensagem' => $mensagem
+];
 
-</html>
+$urlLista = 'lista.php';
+$paginaAnterior = $_GET['paginaAnterior'] ?? null;
+if (is_string($paginaAnterior) && trim($paginaAnterior) !== '') {
+    $urlLista .= '?paginaAnterior=' . rawurlencode(trim($paginaAnterior));
+}
+
+header("Location: " . $urlLista);
+exit();

@@ -48,6 +48,7 @@ if ($contaEncontrada && password_verify($senha, $senhaHash)) {
     session_regenerate_id(true);
     $_SESSION['aluno_id'] = $id;
     $_SESSION['aluno_nome'] = $nome;
+    $_SESSION['aluno_email'] = strtolower($email);
 
     header("Location: ../index.html");
     exit();

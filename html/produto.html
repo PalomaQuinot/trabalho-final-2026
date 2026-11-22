@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/style.css?v=11" />
     <title>Detalhes do Produto</title>
   </head>
 
-  <body>
+  <body class="pagina-produto">
     <div class="header">
       <div class="logo">
         <a href="../index.html">
@@ -37,9 +37,9 @@
       </div>
       <div class="entrar">
         <button
-          type="submit"
+          type="button"
           class="button-entrar"
-          onclick="window.location.href = 'html/cadastro.html'"
+          onclick="window.location.href = 'login.html'"
         >
           <span>Entrar</span>
           <img src="../img/perfil.png" />
@@ -59,49 +59,204 @@
     </div>
     <!-- Área onde os detalhes vão aparecer -->
     <div class="caminho">
-      <p>página inicial > novidades ></p>
+      <p id="caminho-categoria">página inicial > novidades ></p>
       <p id="nome-produto-min"></p>
     </div>
     <div class="detalhe-produto">
       <div class="detalhe-foto">
         <img id="img-produto" src="" alt="Produto" />
+        <div class="acoes-foto" aria-label="Ações do produto">
+          <button type="button" aria-label="Adicionar aos favoritos">♡</button>
+          <button type="button" aria-label="Compartilhar produto">↗</button>
+        </div>
       </div>
 
       <div class="detalhe-info">
+        <div class="produto-cabecalho">
+          <span id="origem-produto" class="origem-produto"></span>
+          <div class="avaliacao-produto">
+            <span class="estrelas" aria-label="5 estrelas">★★★★★</span>
+            <strong>4,8</strong>
+            <span>(12 avaliações)</span>
+          </div>
+        </div>
         <h1 id="nome-produto"></h1>
-        <p id="preco-produto"></p>
-        <p id="desc-produto"></p>
+        <div class="produto-preco">
+          <p id="preco-produto"></p>
+          <div class="detalhe-parcelamento">
+            <strong>ou em 5x de <span id="valor-parcela"></span></strong>
+            <span>sem juros</span>
+          </div>
+        </div>
+        <p class="cashback-produto">
+          <span aria-hidden="true">↻</span>
+          Ganhe até <strong id="valor-cashback"></strong> de cashback
+          <a href="#condicoes">consulte as condições</a>
+        </p>
 
-        <!-- Seleção de tamanho -->
-        <div class="tamanhos">
-          <button type="button">PP</button>
-          <button type="button">P</button>
-          <button type="button">M</button>
-          <button type="button">G</button>
+        <div class="opcao-cor">
+          <p>cor: <strong id="nome-cor-produto"></strong></p>
+          <div id="cores-produto" class="cores-produto"></div>
         </div>
 
-        <button type="button" class="button">Adicionar à sacola</button>
+        <div class="opcao-tamanho">
+          <p>tamanho: <strong>escolha um tamanho</strong></p>
+          <div class="tamanhos" aria-label="Tamanhos disponíveis">
+            <span class="tamanho-opcao">PP</span>
+            <span class="tamanho-opcao">P</span>
+            <span class="tamanho-opcao">M</span>
+            <span class="tamanho-opcao">G</span>
+            <span class="tamanho-opcao">GG</span>
+          </div>
+        </div>
 
-        <a href="novidades.html">← Voltar para novidades</a>
+        <div class="atalhos-tamanho">
+          <div><span aria-hidden="true">♧</span> guia de tamanhos</div>
+        </div>
+
+        <section class="tabela-medidas">
+          <div class="titulo-tabela">
+            <h2>Tabela de medidas</h2>
+            <span>valores aproximados em cm</span>
+          </div>
+          <div class="tabela-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tamanho</th>
+                  <th>Busto</th>
+                  <th>Cintura</th>
+                  <th>Quadril</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th>PP</th><td>80–84</td><td>62–66</td><td>88–92</td></tr>
+                <tr><th>P</th><td>84–88</td><td>66–70</td><td>92–96</td></tr>
+                <tr><th>M</th><td>88–94</td><td>70–76</td><td>96–102</td></tr>
+                <tr><th>G</th><td>94–100</td><td>76–82</td><td>102–108</td></tr>
+                <tr><th>GG</th><td>100–106</td><td>82–88</td><td>108–114</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="nota-medidas">Tabela ilustrativa. As medidas podem variar conforme a modelagem.</p>
+        </section>
+
+        <button type="button" class="button botao-sacola">Adicionar à sacola</button>
+
+        <section class="disponibilidade-loja">
+          <div class="titulo-disponibilidade">
+            <span aria-hidden="true">⌖</span>
+            <div>
+              <h2>Tem em loja? Consulte a disponibilidade</h2>
+              <p>Veja se este produto está perto de você.</p>
+            </div>
+          </div>
+          <div class="consulta-loja">
+            <input type="text" aria-label="CEP ou cidade" placeholder="Digite seu CEP ou cidade" />
+            <button type="button">Consultar</button>
+          </div>
+        </section>
+
+        <a id="link-voltar" href="novidades.html">← Voltar para novidades</a>
       </div>
     </div>
 
     <!-- Carrega o banco de dados e preenche a tela -->
-    <script src="../js/dados.js"></script>
+    <script src="../js/dados.js?v=7"></script>
     <script>
       const params = new URLSearchParams(window.location.search);
       const idProduto = params.get("id");
+      const categoriasOrigem = {
+        novidades: { etiqueta: "novidade", breadcrumb: "novidades" },
+        feminino: { etiqueta: "feminino", breadcrumb: "feminino" },
+        masculino: { etiqueta: "masculino", breadcrumb: "masculino" },
+        jeans: { etiqueta: "jeans", breadcrumb: "jeans" },
+        basicos: { etiqueta: "básicos", breadcrumb: "básicos" },
+      };
+      const origemInformada = (params.get("origem") || "").toLowerCase();
+      const paginaReferenciadora = document.referrer
+        ? new URL(document.referrer).pathname
+            .split("/")
+            .pop()
+            .replace(/\.html$/i, "")
+            .toLowerCase()
+        : "";
+      let origem = "";
+      if (
+        Object.prototype.hasOwnProperty.call(
+          categoriasOrigem,
+          origemInformada
+        )
+      ) {
+        origem = origemInformada;
+      } else if (
+        Object.prototype.hasOwnProperty.call(
+          categoriasOrigem,
+          paginaReferenciadora
+        )
+      ) {
+        origem = paginaReferenciadora;
+      }
+      const categoriaOrigem = categoriasOrigem[origem];
+
+      if (categoriaOrigem) {
+        document.getElementById("origem-produto").textContent =
+          categoriaOrigem.etiqueta;
+        document.getElementById("caminho-categoria").textContent =
+          `página inicial > ${categoriaOrigem.breadcrumb} >`;
+        const linkVoltar = document.getElementById("link-voltar");
+        linkVoltar.href = `${origem}.html`;
+        linkVoltar.textContent = `← Voltar para ${categoriaOrigem.breadcrumb}`;
+      }
 
       if (produtos[idProduto]) {
+        const produto = produtos[idProduto];
         document.getElementById("nome-produto-min").textContent =
-          produtos[idProduto].nome.toLowerCase();
+          produto.nome.toLowerCase();
         document.getElementById("nome-produto").textContent =
-          produtos[idProduto].nome;
+          produto.nome;
         document.getElementById("preco-produto").textContent =
-          produtos[idProduto].preco;
-        document.getElementById("desc-produto").textContent =
-          produtos[idProduto].descricao;
-        document.getElementById("img-produto").src = produtos[idProduto].imagem;
+          produto.preco;
+        const imagemProduto = document.getElementById("img-produto");
+        imagemProduto.src = produto.imagem;
+        imagemProduto.alt = produto.nome;
+
+        const valorProduto = Number(
+          produto.preco.replace(/[^\d,]/g, "").replace(",", ".")
+        );
+        const formatoMoeda = new Intl.NumberFormat("pt-BR", {
+          style: "currency",
+          currency: "BRL",
+        });
+        document.getElementById("valor-parcela").textContent =
+          formatoMoeda.format(valorProduto / 5);
+        document.getElementById("valor-cashback").textContent =
+          formatoMoeda.format(valorProduto * 0.1);
+
+        const coresProduto = produto.cores || [];
+        const indiceCorSelecionada =
+          Number.isInteger(produto.indiceCorSelecionada) &&
+          produto.indiceCorSelecionada >= 0 &&
+          produto.indiceCorSelecionada < coresProduto.length
+            ? produto.indiceCorSelecionada
+            : 0;
+        document.getElementById("nome-cor-produto").textContent =
+          coresProduto.length > 0
+            ? coresProduto[indiceCorSelecionada].nome
+            : "Única";
+        const listaCores = document.getElementById("cores-produto");
+        coresProduto.forEach((cor, indice) => {
+          const amostra = document.createElement("span");
+          amostra.className =
+            indice === indiceCorSelecionada
+              ? "amostra-cor selecionada"
+              : "amostra-cor";
+          amostra.setAttribute("role", "img");
+          amostra.setAttribute("aria-label", `Cor ${cor.nome}`);
+          amostra.title = cor.nome;
+          amostra.style.setProperty("--cor-amostra", cor.hex);
+          listaCores.append(amostra);
+        });
       } else {
         document.getElementById("nome-produto").textContent =
           "Produto não encontrado";
@@ -163,5 +318,6 @@
       </div>
       <!-- <div></div> -->
     </div>
+    <script src="../js/usuario.js?v=2"></script>
   </body>
 </html>

@@ -1,179 +1,98 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-<meta charset="utf-8">
-<title>Editar Aluno</title>
-<link href="../css/style.css" rel="stylesheet">
-<style>
-    /* Configuração Geral da Página */
-body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #fff0f5; /* Fundo rosa claro */
-    color: #4a4a4a;
-    margin: 0;
-    padding: 40px 20px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    box-sizing: border-box;
-}
-
-/* Card Principal (Envolve o conteúdo da página) */
-body > div,
-.card-confirmacao {
-    background-color: #ffffff;
-    padding: 35px 40px;
-    border-radius: 20px;
-    box-shadow: 0 10px 25px rgba(233, 30, 99, 0.08);
-    border: 2px solid #f8bbd0;
-    max-width: 420px;
-    width: 100%;
-    text-align: center;
-    box-sizing: border-box;
-}
-
-/* Título (Aluno Editado / Aluno Deletado) */
-h1 {
-    color: #d81b60;
-    font-size: 1.6rem;
-    font-weight: 700;
-    margin-top: 0;
-    margin-bottom: 20px;
-}
-
-/* Mensagem de Sucesso (Registro atualizado com sucesso!) */
-p, .p {
-    font-size: 1rem;
-    font-weight: 600;
-    color: #2e7d32; /* Verde para indicação de sucesso */
-    background-color: #e8f5e9;
-    padding: 12px 16px;
-    border-radius: 10px;
-    border: 1px solid #c8e6c9;
-    margin-top: 0;
-    margin-bottom: 25px;
-}
-
-/* Formulário e Botão "Listar Alunos" */
-form {
-    margin: 0;
-    padding: 0;
-}
-
-input[type="submit"],
-#inputb {
-    background-color: #e91e63;
-    color: #ffffff;
-    border: none;
-    padding: 12px 24px;
-    font-size: 0.95rem;
-    font-weight: bold;
-    border-radius: 25px;
-    cursor: pointer;
-    box-shadow: 0 4px 10px rgba(233, 30, 99, 0.3);
-    transition: all 0.3s ease;
-    width: 100%;
-    box-sizing: border-box;
-}
-
-input[type="submit"]:hover,
-#inputb:hover {
-    background-color: #d81b60;
-    box-shadow: 0 6px 15px rgba(233, 30, 99, 0.4);
-    transform: translateY(-2px);
-}
-</style>
-
-<!-- JavaScript responsável pelo redirecionamento automático após 5 segundos -->
-<script>
-function cadastrosuccessfuly(){
-setTimeout(() => { window.location.href = 'lista.php'; }, 5000);
-}
-function cadastrofailed(){
-setTimeout(() => { window.location.href = 'lista.php'; }, 5000);
-}
-</script>
-</head>
-<body>
-<div>
-<h1>Aluno Editado</h1>
 <?php
-/* Conectar no banco de dados */
-require_once (__DIR__."/conexao.php");
+require_once(__DIR__ . "/autorizacao.php");
+exigirAdministrador();
 
-/* ==============================================================================
-1. VALIDAÇÃO DOS CAMPOS RECEBIDOS VIA POST
-Verifica se os 4 campos do formulário (pk_codigo_aluno, nome, sobrenome, idade)
-existem e se nenhum deles foi enviado em branco.
-============================================================================== */
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $_SESSION['admin_flash'] = [
+        'tipo' => 'erro',
+        'mensagem' => 'Não foi possível atualizar o cadastro.'
+    ];
+    header("Location: lista.php");
+    exit();
+}
+
+require_once(__DIR__ . "/conexao.php");
+
+$mensagem = 'Preencha todos os campos corretamente, incluindo um e-mail válido.';
+$sucesso = false;
+$COD_ALUNO = filter_var($_POST['pk_codigo_aluno'] ?? null, FILTER_VALIDATE_INT);
+$NOME = trim($_POST['nome'] ?? '');
+$SOBRENOME = trim($_POST['sobrenome'] ?? '');
+$IDADE = filter_var($_POST['idade'] ?? null, FILTER_VALIDATE_INT);
+$EMAIL = strtolower(trim($_POST['email'] ?? ''));
+
 if (
-isset($_POST['pk_codigo_aluno'], $_POST['nome'], $_POST['sobrenome'], $_POST['idade']) &&
-!empty($_POST['pk_codigo_aluno']) && !empty($_POST['nome']) &&
-!empty($_POST['sobrenome']) && !empty($_POST['idade'])
+    $COD_ALUNO !== false &&
+    $COD_ALUNO === (int)($_SESSION['aluno_id'] ?? 0) &&
+    !hash_equals(EMAIL_ADMIN_CADASTROS, $EMAIL)
 ) {
-// Atribuição dos valores enviados pelo formulário em variáveis locais
-$COD_ALUNO = $_POST['pk_codigo_aluno'];
-$NOME = $_POST['nome'];
-$SOBRENOME = $_POST['sobrenome'];
-$IDADE = $_POST['idade'];
+    $mensagem = 'O e-mail da conta administradora não pode ser alterado.';
+} elseif (
+    $COD_ALUNO !== false && $COD_ALUNO > 0 &&
+    $IDADE !== false && $IDADE > 0 &&
+    $NOME !== '' && $SOBRENOME !== '' &&
+    filter_var($EMAIL, FILTER_VALIDATE_EMAIL)
+) {
+    $verifica = mysqli_prepare(
+        $conexao,
+        "SELECT pk_codigo_aluno FROM aluno WHERE email = ? AND pk_codigo_aluno <> ? LIMIT 1"
+    );
 
-/* ==============================================================================
-2. CONSULTA PREPARADA (UPDATE com Prepared Statement)
-Usamos marcadores de posição (?) nos campos que vão ser alterados e no WHERE.
-Isso previne contra ataques de SQL Injection.
-============================================================================== */
-$sql = "UPDATE aluno
-SET
-nome = ?,
-sobrenome = ?,
-idade = ?
-WHERE pk_codigo_aluno = ?";
+    if ($verifica) {
+        mysqli_stmt_bind_param($verifica, "si", $EMAIL, $COD_ALUNO);
+        $verificacaoExecutada = mysqli_stmt_execute($verifica);
+        mysqli_stmt_store_result($verifica);
 
-// Prepara a consulta SQL na conexão ativa
-$stmt = mysqli_prepare($conexao, $sql);
+        if ($verificacaoExecutada && mysqli_stmt_num_rows($verifica) > 0) {
+            $mensagem = 'Esse e-mail já está sendo usado por outro cadastro.';
+        } elseif (!$verificacaoExecutada) {
+            $mensagem = 'Não foi possível verificar o e-mail informado.';
+        } else {
+            $sql = "UPDATE aluno
+                    SET nome = ?, sobrenome = ?, idade = ?, email = ?
+                    WHERE pk_codigo_aluno = ?";
+            $stmt = mysqli_prepare($conexao, $sql);
 
-if ($stmt) {
-/*
-3. ASSOCIAÇÃO DE PARÂMETROS (bind_param)
-"ssii" define os tipos dos dados em ordem:
-'s' = string (nome)
-'s' = string (sobrenome)
-'i' = integer (idade)
-'i' = integer (pk_codigo_aluno)
-*/
-mysqli_stmt_bind_param($stmt, "ssii", $NOME, $SOBRENOME, $IDADE, $COD_ALUNO);
+            if ($stmt) {
+                mysqli_stmt_bind_param(
+                    $stmt,
+                    "ssisi",
+                    $NOME,
+                    $SOBRENOME,
+                    $IDADE,
+                    $EMAIL,
+                    $COD_ALUNO
+                );
+                $sucesso = mysqli_stmt_execute($stmt);
+                $mensagem = $sucesso
+                    ? 'Cadastro atualizado com sucesso!'
+                    : 'Não foi possível atualizar o cadastro.';
+                mysqli_stmt_close($stmt);
+            } else {
+                $mensagem = 'Não foi possível preparar a atualização do cadastro.';
+            }
+        }
 
-// Executa a atualização no banco de dados
-$retornoUpdate = mysqli_stmt_execute($stmt);
-
-if ($retornoUpdate) {
-echo "<p class='p'>Registro atualizado com sucesso!</p><br>";
-echo "<script>cadastrosuccessfuly();</script>";
-} else {
-echo "<p class='p'>Erro ao atualizar registro!</p><br>";
-echo "<script>cadastrofailed();</script>";
+        mysqli_stmt_close($verifica);
+    } else {
+        $mensagem = 'Não foi possível verificar o e-mail informado.';
+    }
 }
 
-// Liberta a memória da instrução preparada
-mysqli_stmt_close($stmt);
-} else {
-echo "<p class='p'>Erro ao preparar a consulta no banco de dados!</p><br>";
-echo "<script>cadastrofailed();</script>";
-}
-
-// Encerra a conexão com o banco de dados
 mysqli_close($conexao);
+$_SESSION['admin_flash'] = [
+    'tipo' => $sucesso ? 'sucesso' : 'erro',
+    'mensagem' => $mensagem
+];
 
-} else {
-// Mensagem exibida caso algum dos campos não tenha sido preenchido
-echo "<p class='p'>Opss! Tente novamente! Mas agora preenchendo todos os campos!</p><br>";
+$urlLista = 'lista.php';
+if (!empty($_POST['paginaAnterior'])) {
+    $paginaAnterior = trim($_POST['paginaAnterior']);
+    $urlLista .= '?paginaAnterior=' . rawurlencode($paginaAnterior);
+} elseif ($COD_ALUNO !== false && $COD_ALUNO > 0) {
+    $paginaAnterior = 'edita.php?pk_codigo_aluno=' . $COD_ALUNO;
+    $urlLista .= '?paginaAnterior=' . rawurlencode($paginaAnterior);
 }
-?>
-<br>
-<form action="lista.php" method="POST">
-<input id="inputb" class="large" type="submit" name="exibe" value="Listar Alunos" tabindex="10"/>
-</form>
-</div>
-</body>
-</html>
+
+header("Location: " . $urlLista);
+exit();
