@@ -150,7 +150,6 @@ const produtos = {
   }
 };
 
-// Atenção: o nome aqui dentro precisa ser IGUAL ao id da sua div no HTML
 const vitrine = document.getElementById("vitrine-novidades");
 const categoriasComOrigem = new Set([
   "novidades",

@@ -2,18 +2,13 @@
 require_once(__DIR__ . "/autorizacao.php");
 exigirAdministrador();
 
-/* ==============================================================================
-BLOCO 1: LIGAÇÃO À BASE DE DADOS E CONSULTA DOS DADOS DO ALUNO
-============================================================================== */
+
 
 // 1. Inclui o ficheiro de ligação à base de dados.
-// O 'require_once' garante que o ficheiro é carregado apenas uma vez e interrompe
-// o script caso o ficheiro de ligação não seja encontrado.
 require_once (__DIR__ . "/conexao.php");
 
 // 2. Inicialização preventiva da variável $dadosAluno.
-// Criamos um array com estruturas vazias para evitar erros do tipo "Undefined index"
-// no HTML, caso a página seja acedida diretamente sem passar um ID na URL.
+
 $dadosAluno = [
 'pk_codigo_aluno' => '',
 'nome' => '',
@@ -29,20 +24,12 @@ if (isset($_GET['pk_codigo_aluno']) && !empty($_GET['pk_codigo_aluno'])) {
 // Armazena o ID do aluno recebido pela URL
 $COD_ALUNO = $_GET['pk_codigo_aluno'];
 
-/* --------------------------------------------------------------------------
-CONCEITO DE SEGURANÇA: PREPARED STATEMENTS (Consultas Preparadas)
-Nunca concatenamos variáveis diretamente na instrução SQL para evitar
-ataques de SQL Injection. Usamos o ponto de interrogação (?) como um
-marcador de posição seguro (placeholder).
--------------------------------------------------------------------------- */
+
 $sql = "SELECT pk_codigo_aluno, nome, sobrenome, idade, email
         FROM aluno
         WHERE pk_codigo_aluno = ?";
 
-// Prepara a consulta na base de dados
-// Statement é o termo técnico padrão para representar
-// uma consulta SQL que foi preparada e enviada ao
-// servidor.
+
 $stmt = mysqli_prepare($conexao, $sql);
 
 if ($stmt) {
@@ -89,14 +76,9 @@ mysqli_close($conexao);
 <!-- Formulário principal de edição: envia os dados alterados para 'edita_ok.php' via POST -->
 <form name="cadastro" action="edita_ok.php" method="POST">
 <legend id="legend_cadastro">Dados Pessoais</legend>
-<h2>Formulário de Edição de Usuário</h2>
+<h2>Editar usuário</h2>
 
-<!--
-CONCEITO CHAVE: Campo Oculto (type="hidden")
-Este campo não fica visível para o utilizador na ecrã, mas é indispensável.
-Ele transporta a Chave Primária (pk_codigo_aluno) para o ficheiro 'edita_ok.php'
-saber exatamente QUAL registo deve atualizar na instrução UPDATE do SQL.
--->
+
 <input type="hidden" name="pk_codigo_aluno" value="<?php echo $dadosAluno['pk_codigo_aluno']; ?>">
 
 <!-- Campo Nome: O atributo 'value' injeta o valor atual vindo da base de dados -->
@@ -128,12 +110,7 @@ saber exatamente QUAL registo deve atualizar na instrução UPDATE do SQL.
 <!-- Botão de redefinição dos campos do formulário -->
 <input type="reset" value="Limpar">
 
-<!--
-DICA DE BOAS PRÁTICAS: type="button"
-Utiliza-se 'type="button"' em vez de 'type="submit"' em botões de navegação simples.
-Isso impede que o formulário submeta dados acidentalmente quando o utilizador apenas
-quer mudar de página.
--->
+
 <input type="button" value="Lista de Usuários" onclick="window.location.href='lista.php'">
 </form>
 </div>
